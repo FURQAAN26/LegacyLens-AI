@@ -15,12 +15,13 @@ from typing import Any, Literal, Optional
 
 from google import genai
 from google.genai import errors as genai_errors
+from google.genai import types as genai_types
 from pydantic import BaseModel, Field
 
 
 DEFAULT_MODEL = "gemini-4-hydrogen"
 DEPRECATED_MODEL_PREFIXES = ("gemini-2.5", "gemini-2.0", "gemini-1.5", "gemini-1.0")
-DEFAULT_TIMEOUT_SEC = 45.0
+DEFAULT_TIMEOUT_SEC = 90.0
 DEFAULT_MAX_RETRIES = 2
 
 
@@ -146,14 +147,14 @@ def _classify_error(exc: Exception, http_status: Optional[int]) -> str:
     return type(exc).__name__
 
 
-def _extract_usage_tokens(interaction: Any) -> tuple[int, int, int, int]:
-    usage = getattr(interaction, "usage", None)
+def _extract_usage_tokens(response: Any) -> tuple[int, int, int, int]:
+    usage = getattr(response, "usage_metadata", None) or getattr(response, "usage", None)
     if usage is None:
         return 0, 0, 0, 0
-    in_tok = int(getattr(usage, "total_input_tokens", 0) or 0)
-    out_tok = int(getattr(usage, "total_output_tokens", 0) or 0)
-    thought_tok = int(getattr(usage, "total_thought_tokens", 0) or 0)
-    total_tok = int(getattr(usage, "total_tokens", 0) or (in_tok + out_tok + thought_tok))
+    in_tok = int(getattr(usage, "prompt_token_count", None) or getattr(usage, "total_input_tokens", 0) or 0)
+    out_tok = int(getattr(usage, "candidates_token_count", None) or getattr(usage, "total_output_tokens", 0) or 0)
+    thought_tok = int(getattr(usage, "thoughts_token_count", None) or getattr(usage, "total_thought_tokens", 0) or 0)
+    total_tok = int(getattr(usage, "total_token_count", None) or getattr(usage, "total_tokens", 0) or (in_tok + out_tok + thought_tok))
     return in_tok, out_tok, thought_tok, total_tok
 
 
@@ -869,28 +870,28 @@ class LegacyGeminiClient:
         for attempt in range(self.max_retries + 1):
             attempts = attempt + 1
             try:
+                config = genai_types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    temperature=0.1,
+                    thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
+                    response_mime_type="application/json",
+                    response_schema=schema_cls,
+                )
                 with ThreadPoolExecutor(max_workers=1) as pool:
                     future = pool.submit(
-                        client.interactions.create,
+                        client.models.generate_content,
                         model=self.model,
-                        input=prompt,
-                        system_instruction=system_instruction,
-                        generation_config={"temperature": 0.1},
-                        response_format={
-                            "type": "text",
-                            "mime_type": "application/json",
-                            "schema": schema_cls.model_json_schema(),
-                        },
-                        store=False,
+                        contents=prompt,
+                        config=config,
                     )
-                    interaction = future.result(timeout=self.timeout_sec)
+                    response = future.result(timeout=self.timeout_sec)
 
-                raw_text = getattr(interaction, "output_text", None)
+                raw_text = getattr(response, "text", None)
                 if not raw_text:
-                    raise ValueError("Gemini returned empty output_text for structured JSON response.")
+                    raise ValueError("Gemini returned empty text for structured JSON response.")
 
                 parsed = schema_cls.model_validate_json(raw_text)
-                in_tok, out_tok, thought_tok, total_tok = _extract_usage_tokens(interaction)
+                in_tok, out_tok, thought_tok, total_tok = _extract_usage_tokens(response)
                 elapsed_ms = (time.perf_counter() - start) * 1000.0
                 telemetry = AITelemetry(
                     provider="google-gemini",

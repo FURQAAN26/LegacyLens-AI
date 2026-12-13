@@ -160,7 +160,7 @@ def test_gemini_config_endpoint_does_not_leak_key() -> None:
 def test_gemini_429_retry_and_fallback_telemetry() -> None:
     gem = LegacyGeminiClient(api_key="fake-key", max_retries=1)
     with patch("backend.gemini_client.genai.Client") as mock_client_cls, patch("backend.gemini_client.time.sleep"):
-        mock_client_cls.return_value.interactions.create.side_effect = RuntimeError("429 Too Many Requests")
+        mock_client_cls.return_value.models.generate_content.side_effect = RuntimeError("429 Too Many Requests")
         res = gem.propose_translation("       PROGRAM-ID. INTCALC.", mode="live", simulate_drift=False)
         assert res.telemetry.is_fallback is True
         assert res.telemetry.http_status == 429
