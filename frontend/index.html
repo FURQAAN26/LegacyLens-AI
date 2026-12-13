@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LegacyLens AI — Verified COBOL-to-Python Modernization</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b border-slate-800 bg-slate-950/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center font-bold text-slate-950 text-sm">
+          LL
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight text-white">LegacyLens AI</h1>
+            <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30">
+              CODERED '26 · Niveus Track
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Gemini proposes. Code proves. Humans decide.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="pill-cobc" class="px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900 text-slate-300">
+          COBOL Engine: checking...
+        </span>
+        <span id="pill-gemini" class="px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900 text-slate-300">
+          Gemini API: checking...
+        </span>
+        <select id="sample-select" class="bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-200">
+          <option value="intcalc">1. Banking Interest (INTCALC.cbl)</option>
+          <option value="payroll">2. Payroll Batch (PAYROLL.cbl)</option>
+          <option value="invledger">3. Inventory Ledger (INVLEDGER.cbl)</option>
+        </select>
+        <button id="btn-reload-sample" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
+          Reset Sample
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+    <!-- Hero Demo Banner -->
+    <section class="rounded-xl border border-blue-500/30 bg-gradient-to-r from-slate-900 via-slate-900 to-blue-950/40 p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="max-w-3xl space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-300">Trustworthy Legacy Modernization</span>
+          <span id="sample-summary-pill" class="text-[11px] text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded"></span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          AI translations of COBOL often silently swap fixed-point <code>PIC</code> decimals for binary <code>float</code> and <code>round()</code>, causing 1-cent drift per record. LegacyLens AI parses COBOL, translates via Gemini, executes both baselines side-by-side to produce a <b>PASS / DIFF</b> verdict, repairs drift, and enforces human sign-off.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-guided-demo" class="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-sm transition">
+          ▶ Watch 1-Cent Bug Demo
+        </button>
+      </div>
+    </section>
+
+    <!-- 4-Stage Pipeline -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">Stage 1 · Parse</div>
+        <div class="text-sm font-semibold text-white mt-0.5">COBOL AST &amp; Rules</div>
+        <div class="text-xs text-slate-400 mt-1" id="stage-1-status">Ready to analyze.</div>
+      </div>
+      <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">Stage 2 · Propose</div>
+        <div class="text-sm font-semibold text-white mt-0.5">AI Python Candidate</div>
+        <div class="text-xs text-slate-400 mt-1" id="stage-2-status">Waiting for proposal...</div>
+      </div>
+      <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">Stage 3 · Verify</div>
+        <div class="text-sm font-semibold text-white mt-0.5">PASS / DIFF Proof</div>
+        <div class="text-xs text-slate-400 mt-1" id="stage-3-status">Not yet executed.</div>
+      </div>
+      <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">Stage 4 · Decide</div>
+        <div class="text-sm font-semibold text-white mt-0.5">Human Sign-Off &amp; Export</div>
+        <div class="text-xs text-slate-400 mt-1" id="stage-4-status">Pending review.</div>
+      </div>
+    </section>
+
+    <!-- Controls Bar -->
+    <section class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-4">
+        <div>
+          <label for="ai-mode" class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">AI Proposal Mode</label>
+          <select id="ai-mode" class="bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-200">
+            <option value="auto">Auto (Live Gemini if key set, else Offline Fallback)</option>
+            <option value="live">Force Live Gemini API</option>
+            <option value="offline">Force Offline Fallback Mode</option>
+          </select>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-4">
+          <input id="chk-simulate-drift" type="checkbox" class="rounded border-slate-600 bg-slate-950 text-amber-500" />
+          <span>Simulate Naive Float / <code>round()</code> Bug (demonstrates DIFF → Repair → PASS)</span>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-propose" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold transition">
+          1. Translate with AI
+        </button>
+        <button id="btn-verify" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold transition">
+          2. Verify &amp; Compare
+        </button>
+        <button id="btn-repair" disabled class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-white text-xs font-semibold transition">
+          3. Auto-Repair Bug
+        </button>
+        <button id="btn-download-py" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold transition">
+          ↓ Download .py
+        </button>
+      </div>
+    </section>
+
+    <!-- Alert Banner -->
+    <div id="global-alert" class="hidden rounded-lg border px-4 py-2.5 text-xs"></div>
+
+    <!-- Custom Scenario Builder -->
+    <section class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Custom Test Scenario Builder</h2>
+          <p class="text-[11px] text-slate-400">Add a custom bank account, payroll record, or inventory transaction to test live.</p>
+        </div>
+        <button id="btn-add-custom" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white transition">
+          + Add to Test Inputs
+        </button>
+      </div>
+      <div id="builder-fields" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs"></div>
+    </section>
+
+    <!-- Split Code Workbench -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Left: COBOL & Test Inputs -->
+      <div class="space-y-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-white">Legacy COBOL Source</span>
+              <input id="program-name" type="text" value="INTCALC.cbl" class="bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-[11px] text-slate-300 w-32" />
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">
+                Upload .cbl
+                <input id="upload-cobol" type="file" accept=".cbl,.cob,.txt" class="hidden" />
+              </label>
+              <button id="btn-parse-cobol" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200">
+                Parse AST
+              </button>
+            </div>
+          </div>
+          <textarea id="cobol-source" rows="15" spellcheck="false" class="code-editor w-full bg-slate-950 p-3 text-slate-200 focus:outline-none resize-y"></textarea>
+          <div id="cobol-parser-strip" class="px-3 py-2 border-t border-slate-800 bg-slate-950/80 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+            <span>Parser: awaiting COBOL source...</span>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60">
+            <span class="text-xs font-semibold text-white">Reproducible Test Inputs</span>
+            <div class="flex items-center gap-2">
+              <span id="input-format-hint" class="text-[11px] text-slate-400">Format: ACCT PRIN DAYS TIER TX</span>
+              <label class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">
+                Upload .txt
+                <input id="upload-inputs" type="file" accept=".txt,.csv" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <textarea id="test-inputs" rows="8" spellcheck="false" class="code-editor w-full bg-slate-950 p-3 text-emerald-200 focus:outline-none resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- Right: Proposed Python & AI Telemetry -->
+      <div class="space-y-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-white">Proposed Python Translation</span>
+              <span id="proposal-badge" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                Unverified Proposal
+              </span>
+            </div>
+            <span id="telemetry-provider" class="text-[11px] text-slate-400">No AI call yet</span>
+          </div>
+          <textarea id="python-code" rows="15" spellcheck="false" placeholder="Click '1. Translate with AI' or '▶ Watch 1-Cent Bug Demo'..." class="code-editor w-full bg-slate-950 p-3 text-sky-100 focus:outline-none resize-y"></textarea>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">AI Telemetry &amp; Extracted Business Rules</h2>
+            <span id="telemetry-metrics" class="text-[11px] text-slate-400">Tokens: 0 · Latency: 0 ms · Retries: 0</span>
+          </div>
+          <p id="proposal-summary" class="text-xs text-slate-300 bg-slate-950/70 border border-slate-800 rounded p-2.5">
+            Generate a translation to inspect mapped COBOL paragraphs, extracted rules, and telemetry.
+          </p>
+          <div id="rules-list" class="max-h-40 overflow-y-auto scroll-pane space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Differential Verification Output -->
+    <section id="verification-panel" class="rounded-xl border border-slate-800 bg-slate-900/75 p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Automated Execution &amp; Side-by-Side Verification</h2>
+          <p class="text-xs text-slate-400">Compares COBOL baseline outputs vs. isolated Python (<code>python -I</code>) execution.</p>
+        </div>
+        <div id="verdict-badge" class="px-3 py-1 rounded-full text-xs font-semibold border border-slate-700 bg-slate-950 text-slate-300">
+          NOT RUN
+        </div>
+      </div>
+
+      <!-- Scale Impact Calculator -->
+      <div id="impact-card" class="hidden rounded-lg border border-amber-500/40 bg-amber-950/20 p-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div class="space-y-1">
+          <div class="font-semibold text-amber-300">Production Scale Financial Impact</div>
+          <div id="impact-headline" class="text-slate-200"></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="impact-scale" class="text-slate-400">Batch Volume:</label>
+          <select id="impact-scale" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-slate-200">
+            <option value="10000">10,000 records</option>
+            <option value="100000" selected>100,000 records</option>
+            <option value="1000000">1,000,000 records</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="runtime-stats" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs hidden">
+        <div class="rounded-lg border border-slate-800 bg-slate-950/80 p-3">
+          <div class="text-slate-400">COBOL Baseline Execution</div>
+          <div id="stat-cobol" class="font-semibold text-white mt-1">-</div>
+        </div>
+        <div class="rounded-lg border border-slate-800 bg-slate-950/80 p-3">
+          <div class="text-slate-400">Isolated Python Execution</div>
+          <div id="stat-python" class="font-semibold text-white mt-1">-</div>
+        </div>
+        <div class="rounded-lg border border-slate-800 bg-slate-950/80 p-3">
+          <div class="text-slate-400">Verification Verdict</div>
+          <div id="stat-verdict" class="font-semibold text-white mt-1">-</div>
+        </div>
+      </div>
+
+      <div id="explanation-box" class="hidden rounded-lg border border-rose-500/40 bg-rose-950/20 p-3 text-xs space-y-1"></div>
+      <div id="stderr-box" class="hidden rounded-lg border border-amber-500/40 bg-amber-950/20 p-3 text-xs code-editor whitespace-pre-wrap text-amber-200"></div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+              <th class="py-2 px-2">#</th>
+              <th class="py-2 px-2">Input</th>
+              <th class="py-2 px-2">Badge</th>
+              <th class="py-2 px-2">COBOL Baseline Output</th>
+              <th class="py-2 px-2">Python Output</th>
+              <th class="py-2 px-2">Field Discrepancies</th>
+            </tr>
+          </thead>
+          <tbody id="cases-tbody" class="divide-y divide-slate-800/70">
+            <tr>
+              <td colspan="6" class="py-6 text-center text-slate-500">Click "▶ Watch 1-Cent Bug Demo" or "1. Translate with AI" → "2. Verify &amp; Compare".</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Human Approval Gate & Run History -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Human Approval Gate &amp; Report Download</h2>
+            <p class="text-xs text-slate-400">Required sign-off recorded in local JSON audit log (<code>data/runs/</code>).</p>
+          </div>
+          <span id="human-status-badge" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-800 text-slate-300">
+            NO ACTIVE RUN
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label for="reviewer-name" class="block text-slate-400 mb-1">Reviewer Name</label>
+            <input id="reviewer-name" type="text" placeholder="e.g., Senior Tech Lead" class="w-full bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1.5 text-slate-200" />
+          </div>
+          <div>
+            <label for="active-run-id" class="block text-slate-400 mb-1">Active Run ID</label>
+            <input id="active-run-id" type="text" readonly placeholder="Verify to create run" class="w-full bg-slate-950/60 border border-slate-800 rounded-md px-2.5 py-1.5 text-slate-400" />
+          </div>
+        </div>
+
+        <div class="text-xs">
+          <label for="reviewer-rationale" class="block text-slate-400 mb-1">Review Rationale / Sign-Off Notes</label>
+          <textarea id="reviewer-rationale" rows="2" placeholder="Document verification evidence or rejection reason..." class="w-full bg-slate-950 border border-slate-700 rounded-md p-2 text-slate-200"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer">
+          <input id="chk-override" type="checkbox" class="rounded border-slate-600 bg-slate-950" />
+          <span>Allow explicit override approval if DIFF detected (requires written rationale)</span>
+        </label>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="btn-approve" disabled class="px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-semibold transition">
+            Approve Translation
+          </button>
+          <button id="btn-reject" disabled class="px-3.5 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white text-xs font-semibold transition">
+            Reject Translation
+          </button>
+          <button id="btn-export" disabled class="px-3.5 py-1.5 rounded-md bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-white text-xs font-semibold transition">
+            ↓ Export &amp; Download Report (.md)
+          </button>
+        </div>
+
+        <div id="audit-trail-box" class="hidden pt-2 border-t border-slate-800 text-xs space-y-1 max-h-36 overflow-y-auto scroll-pane"></div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Verification Run History</h2>
+            <p class="text-xs text-slate-400">Stored in <code>data/runs/*.json</code>. Click any run to reload.</p>
+          </div>
+          <button id="btn-refresh-runs" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">
+            Refresh
+          </button>
+        </div>
+        <div id="runs-list" class="space-y-2 max-h-72 overflow-y-auto scroll-pane text-xs">
+          <div class="text-slate-500 py-4 text-center">No verification runs recorded yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

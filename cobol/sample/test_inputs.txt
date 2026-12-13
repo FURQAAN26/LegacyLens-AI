@@ -1,0 +1,57 @@
+# LegacyLens AI - INTCALC.cbl Reproducible Test Suite
+# Format: <ACCT_TYPE> <PRINCIPAL> <DAYS> <TIER> <TX_COUNT>
+#
+# 1. Critical Test Case 1: Savings Rounding Drift (BR-01, BR-02, BR-03, BR-05 ROUNDED)
+#    1012.50 * 0.0425 * 292 / 365 = 34.425 -> COBOL ROUNDED = 34.43 (Python float/round = 34.42)
+S 1012.50 292 S 0
+#
+# 2. Critical Test Case 2: Checking Truncation Drift (BR-01, BR-02, BR-04, BR-05 TRUNC)
+#    12345.67 * 0.0100 * 30 / 365 = 10.147126... -> COBOL TRUNC = 10.14 (Python round = 10.15)
+C 12345.67 30 S 0
+#
+# 3. Savings High-Balance Tier >= 5000 + Premier Retention Bonus (BR-03, BR-05, BR-08 ROUNDED)
+S 10000.00 180 P 4
+#
+# 4. Checking Commercial High-Balance >= 25000 + Retention Bonus (BR-04, BR-05, BR-08 TRUNC)
+C 25000.00 90 P 10
+#
+# 5. Savings Below Minimum Interest Eligibility + Low-Balance Fee + Excess Activity (BR-02, BR-06, BR-07)
+S 99.99 30 S 8
+#
+# 6. Checking Below Minimum Interest Eligibility + Maintenance Fee (BR-02, BR-06)
+C 499.99 30 S 3
+#
+# 7. Savings Exact Minimum Eligibility Boundary (100.00) + Low-Balance Fee (<500)
+S 100.00 365 S 6
+#
+# 8. Checking Exact Minimum Eligibility Boundary (500.00) + Maintenance Fee (<1500) + Excess Tx
+C 500.00 365 S 9
+#
+# 9. Savings Premier Waiver on Low Balance & Up to 12 Transactions
+S 300.00 60 P 12
+#
+# 10. Checking Premier Excess Activity > 12 Transactions (15 tx -> 3 excess * 1.50 = 4.50)
+C 1500.00 30 P 15
+#
+# 11. Zero Balance Savings (BR-01 ZERO-BAL + BR-06 Low-Balance Fee)
+S 0.00 30 S 0
+#
+# 12. Zero Balance Checking (BR-01 ZERO-BAL + BR-06 Maintenance Fee)
+C 0.00 30 S 0
+#
+# 13. Negative / Overdrawn Savings (BR-01 OVERDRAWN + BR-06 Overdraft Fee 25.00 + BR-07)
+S -150.00 30 S 7
+#
+# 14. Negative / Overdrawn Checking (BR-01 OVERDRAWN + BR-06 Overdraft Fee 35.00)
+C -42.10 30 S 2
+#
+# 15. Boundary Days = 1 and Days = 366 (Leap Year)
+S 5000.00 1 S 0
+C 24999.99 366 S 0
+#
+# 16. Invalid Inputs: Invalid Account Type, Invalid Days (0, 367), Negative Tx Count, Non-Numeric Principal
+X 1000.00 30 S 0
+S 1000.00 0 S 0
+S 1000.00 367 S 0
+S 1000.00 30 S -1
+S ABC.DE 30 S 0

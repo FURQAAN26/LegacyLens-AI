@@ -1,0 +1,21 @@
+# INVLEDGER.cbl Reproducible Test Suite
+# Format: <SKU> <ON_HAND> <UNIT_COST> <TX_TYPE:R|I|A> <TX_QTY>
+#
+# 1. Receipt causing half-up valuation (50 * 10.10 * 1.005 = 507.525 -> 507.53 vs naive 507.52)
+#    and truncated restock fee (25 * 10.10 * 0.025 = 6.3125 -> 6.31)
+SKU-101 25 10.10 R 25
+#
+# 2. Receipt with truncated restock fee drift (25 * 13.50 * 0.025 = 8.4375 -> COBOL 8.43 vs naive 8.44)
+SKU-102 30 13.50 R 25
+#
+# 3. Issue dropping stock below reorder threshold (< 25 -> REORDER=Y)
+SKU-103 40 18.25 I 20
+#
+# 4. Issue exceeding stock -> BACKORDER guard (stock unchanged)
+SKU-104 10 25.00 I 15
+#
+# 5. Cycle count adjustment (A)
+SKU-105 100 12.00 A 85
+#
+# 6. Invalid transaction type
+SKU-106 10 10.00 Z 5

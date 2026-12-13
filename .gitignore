@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Node (if any tooling is added)
+node_modules/
+
+# Environment & secrets
+.env
+.env.local
+*.key
+*.pem
+
+# Compiled COBOL binaries & temp artifacts
+*.exe
+*.out
+*.o
+*.so
+*.dll
+tmp/
+
+# Local run history & generated reports (preserve folders)
+data/runs/*.json
+reports/*.json
+reports/*.md
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

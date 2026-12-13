@@ -1,0 +1,15 @@
+# PAYROLL.cbl Reproducible Test Suite
+# Format: <EMP_ID> <HOURS> <HOURLY_RATE> <EXEMPT_Y_OR_N>
+#
+# 1. Standard hourly worker with overtime (85 hrs @ $25.50 -> Tax 334.68 vs naive 334.69)
+E101 85.00 25.50 N
+# 2. Standard 66.67 hrs @ $15.00
+E102 66.67 15.00 N
+# 3. High earner >= 4000.00 (22% tax bracket)
+E103 100.00 45.00 N
+# 4. Exempt salaried-style (no 1.5x overtime)
+E104 95.00 30.00 Y
+# 5. Zero hours
+E105 0.00 22.00 N
+# 6. Negative hours (invalid range)
+E106 -5.00 20.00 N
