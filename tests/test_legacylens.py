@@ -142,6 +142,21 @@ def test_end_to_end_verify_repair_approve_and_export() -> None:
                 p.unlink()
 
 
+def test_gemini_config_endpoint_does_not_leak_key() -> None:
+    try:
+        res = client.post("/api/config/gemini", json={"api_key": "fake-test-secret", "model": "gemini-4-argon"})
+        assert res.status_code == 200
+        body = res.json()
+        assert body["gemini_configured"] is True
+        assert body["default_model"] == "gemini-4-argon"
+        assert "fake-test-secret" not in str(body)
+        assert client.get("/api/health").json()["gemini_configured"] is True
+    finally:
+        cleared = client.post("/api/config/gemini", json={"api_key": "", "model": "gemini-4-hydrogen"})
+        assert cleared.status_code == 200
+        assert cleared.json()["gemini_configured"] is False
+
+
 def test_gemini_429_retry_and_fallback_telemetry() -> None:
     gem = LegacyGeminiClient(api_key="fake-key", max_retries=1)
     with patch("backend.gemini_client.genai.Client") as mock_client_cls, patch("backend.gemini_client.time.sleep"):

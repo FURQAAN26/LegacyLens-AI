@@ -87,6 +87,36 @@
       </div>
     </section>
 
+    <!-- Google AI Studio Connection Bar -->
+    <section class="rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 flex flex-wrap items-end justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-end gap-3 flex-1 min-w-[260px]">
+        <div class="flex-1 min-w-[220px]">
+          <div class="flex items-center justify-between mb-1">
+            <label for="gemini-api-key" class="text-[11px] uppercase tracking-wider text-slate-400">Google AI Studio API Key (In-Memory Only)</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-400 hover:underline">Get key at aistudio.google.com ↗</a>
+          </div>
+          <input id="gemini-api-key" type="password" autocomplete="off" placeholder="Paste AIza... key here (never saved to Git)" class="w-full bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-200" />
+        </div>
+        <div>
+          <label for="gemini-model" class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Gemini Model</label>
+          <select id="gemini-model" class="bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-200">
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Fast Balanced)</option>
+            <option value="gemini-4-argon">gemini-4-argon (Efficient Coding)</option>
+            <option value="gemini-4-neon">gemini-4-neon (Frontier Fast)</option>
+            <option value="gemini-4-carbon">gemini-4-carbon (Deep Reasoning)</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-connect-gemini" class="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">
+          Connect Key
+        </button>
+        <button id="btn-clear-gemini" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium transition">
+          Clear
+        </button>
+      </div>
+    </section>
+
     <!-- Controls Bar -->
     <section class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-4">

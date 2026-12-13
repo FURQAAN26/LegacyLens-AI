@@ -479,6 +479,7 @@ async function handlePropose(overrideDrift = null) {
       body: JSON.stringify({
         cobol_source: el("cobol-source").value,
         mode: el("ai-mode").value,
+        model: el("gemini-model")?.value || null,
         simulate_drift: driftFlag,
       }),
     });
@@ -531,6 +532,7 @@ async function handleVerify() {
         arithmetic_risks: meta.arithmetic_risks || [],
         ai_telemetry: meta.ai_telemetry || null,
         mode: el("ai-mode").value,
+        model: el("gemini-model")?.value || null,
       }),
     });
     renderRunVerification(run);
@@ -566,6 +568,7 @@ async function handleRepair() {
         verification_summary: state.activeRun.verification.summary,
         discrepancies: failedCases,
         mode: el("ai-mode").value,
+        model: el("gemini-model")?.value || null,
       }),
     });
     el("python-code").value = repaired.python_code;
@@ -657,7 +660,45 @@ function wireFileUpload(inputId, onTextLoaded) {
   });
 }
 
+async function handleConnectGeminiKey() {
+  hideAlert();
+  const key = el("gemini-api-key").value.trim();
+  const model = el("gemini-model").value;
+  if (!key) {
+    showAlert("Paste a Google AI Studio API key first (or click Clear for Offline Fallback).", "warning");
+    return;
+  }
+  try {
+    const res = await apiJson("/api/config/gemini", {
+      method: "POST",
+      body: JSON.stringify({ api_key: key, model }),
+    });
+    el("gemini-api-key").value = "";
+    await loadHealth();
+    showAlert(res.message, "success");
+  } catch (err) {
+    showAlert(`Failed to configure key: ${err.message}`, "error");
+  }
+}
+
+async function handleClearGeminiKey() {
+  hideAlert();
+  try {
+    const res = await apiJson("/api/config/gemini", {
+      method: "POST",
+      body: JSON.stringify({ api_key: "", model: el("gemini-model").value }),
+    });
+    el("gemini-api-key").value = "";
+    await loadHealth();
+    showAlert(res.message, "info");
+  } catch (err) {
+    showAlert(`Failed to clear key: ${err.message}`, "error");
+  }
+}
+
 window.addEventListener("DOMContentLoaded", async () => {
+  el("btn-connect-gemini").addEventListener("click", handleConnectGeminiKey);
+  el("btn-clear-gemini").addEventListener("click", handleClearGeminiKey);
   el("sample-select").addEventListener("change", (e) => loadSample(e.target.value));
   el("btn-reload-sample").addEventListener("click", () => loadSample());
   el("btn-parse-cobol").addEventListener("click", handleParseCobol);

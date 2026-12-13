@@ -88,6 +88,11 @@ class ParseRequest(BaseModel):
     cobol_source: str = Field(min_length=1)
 
 
+class GeminiConfigRequest(BaseModel):
+    api_key: str = ""
+    model: Optional[str] = None
+
+
 class ProposeRequest(BaseModel):
     cobol_source: str = Field(min_length=1)
     mode: Literal["auto", "live", "offline"] = "auto"
@@ -269,6 +274,28 @@ def health() -> dict[str, Any]:
         "gemini_configured": bool(api_key),
         "default_model": resolve_model_name(),
         "saved_runs_count": len(run_files),
+    }
+
+
+@app.post("/api/config/gemini")
+def configure_gemini(req: GeminiConfigRequest) -> dict[str, Any]:
+    cleaned_key = req.api_key.strip()
+    if cleaned_key:
+        os.environ["GEMINI_API_KEY"] = cleaned_key
+    else:
+        os.environ.pop("GEMINI_API_KEY", None)
+
+    resolved_model = resolve_model_name(req.model)
+    os.environ["GEMINI_MODEL"] = resolved_model
+
+    return {
+        "gemini_configured": bool(cleaned_key),
+        "default_model": resolved_model,
+        "message": (
+            f"Google AI Studio key connected in server memory (model: {resolved_model})."
+            if cleaned_key
+            else "Google AI Studio key cleared; Offline Fallback Mode active."
+        ),
     }
 
 
