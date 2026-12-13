@@ -712,7 +712,8 @@ def verify_equivalence(
 
     if not cobol_res.success:
         badge: Literal["PASS", "DIFF", "ERROR"] = "ERROR"
-        summary = f"COBOL baseline unavailable: {cobol_res.error or cobol_res.stderr}"
+        err_detail = cobol_res.compile_stderr.strip() or cobol_res.stderr.strip() or cobol_res.error
+        summary = f"COBOL baseline unavailable: {err_detail}"
     elif not python_res.success:
         badge = "ERROR"
         summary = f"Python execution failed: {python_res.error or python_res.stderr}"

@@ -11,14 +11,21 @@
 
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SYSIN-FILE ASSIGN TO KEYBOARD
+               ORGANIZATION IS LINE SEQUENTIAL.
 
        DATA DIVISION.
+       FILE SECTION.
+       FD  SYSIN-FILE.
+       01  SYSIN-RECORD           PIC X(128).
+
        WORKING-STORAGE SECTION.
        01  WS-EOF-FLAG            PIC X VALUE 'N'.
            88  END-OF-INPUT             VALUE 'Y'.
        01  WS-REC-COUNT           PIC 9(4) VALUE 0.
        01  WS-INPUT-LINE          PIC X(128) VALUE SPACES.
-       01  WS-EOF-SENTINEL        PIC X(8) VALUE '__EOF___'.
 
        01  WS-RAW-FIELDS.
            05  WS-RAW-EMP         PIC X(12) VALUE SPACES.
@@ -51,19 +58,20 @@
 
        PROCEDURE DIVISION.
        0000-MAIN.
+           OPEN INPUT SYSIN-FILE
            PERFORM UNTIL END-OF-INPUT
                MOVE SPACES TO WS-INPUT-LINE
-               MOVE WS-EOF-SENTINEL TO WS-INPUT-LINE(1:8)
-               ACCEPT WS-INPUT-LINE FROM SYSIN
-               IF WS-INPUT-LINE(1:8) = WS-EOF-SENTINEL
-                   SET END-OF-INPUT TO TRUE
-               ELSE
-                   IF WS-INPUT-LINE NOT = SPACES
-                      AND WS-INPUT-LINE(1:1) NOT = '#'
-                       PERFORM 1000-PROCESS-EMP
-                   END-IF
-               END-IF
+               READ SYSIN-FILE INTO WS-INPUT-LINE
+                   AT END
+                       SET END-OF-INPUT TO TRUE
+                   NOT AT END
+                       IF WS-INPUT-LINE NOT = SPACES
+                          AND WS-INPUT-LINE(1:1) NOT = '#'
+                           PERFORM 1000-PROCESS-EMP
+                       END-IF
+               END-READ
            END-PERFORM
+           CLOSE SYSIN-FILE
            STOP RUN.
 
        1000-PROCESS-EMP.

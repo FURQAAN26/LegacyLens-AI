@@ -93,7 +93,7 @@ def test_end_to_end_verify_repair_approve_and_export() -> None:
                 "mode": "offline",
             },
         ).json()
-        assert verify_fail["verification"]["verdict_badge"] == "DIFF"
+        assert verify_fail["verification"]["verdict_badge"] == "DIFF", verify_fail["verification"]
         assert verify_fail["verification"]["equivalent"] is False
 
         # Guardrail: approving a DIFF run without override_unverified must fail 400
