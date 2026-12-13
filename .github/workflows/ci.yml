@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install GnuCOBOL
         run: |
@@ -20,7 +20,7 @@ jobs:
           cobc --version
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -28,7 +28,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run unit & API tests
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Run live GnuCOBOL differential verification eval
         run: python eval/run_eval.py --mode offline --require-cobc
